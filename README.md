@@ -40,11 +40,11 @@ ai-data-agent/
 
 虚拟环境安装：uv sync
 启动命令：
-- 在项目根目录执行 uv run uvicorn app.main:app --reload
+- 在项目根目录(\ai-data-agent)执行 uv run uvicorn app.main:app --reload
 启动成功后，终端会显示类似：Uvicorn running on http://127.0.0.1:8000
 打开接口文档：http://127.0.0.1:8000/docs
 
-你现在的核心接口有：
+现在的核心接口有：
 * GET /health
 * GET /version
 * POST /echo

@@ -8,8 +8,6 @@
 检查文件是否存在
 '''
 
-
-
 from uuid import uuid4
 from pathlib import Path
 
@@ -27,7 +25,7 @@ def get_dataset_path(dataset_id: str) -> Path:
     if not path.exists():
         raise HTTPException(
             status_code=404,
-            detail='Dataset not found',
+            detail='文件不存在',
         )
     return path
     
@@ -64,7 +62,7 @@ def load_dataset(dataset_id: str) -> pd.DataFrame:
     except Exception as exc:
         raise HTTPException(
             status_code=400,
-            detail=f"Failed to read dataset: {exc}",
+            detail=f"读取数据集失败: {exc}",
         )
         
 
@@ -73,13 +71,18 @@ async def save_uploaded_dataset(file: UploadFile) -> dict:
     if file.filename is None or not file.filename.lower().endswith(".csv"):
         raise HTTPException(
             status_code=400,
-            detail="Only CSV files are supported",
+            detail="仅支持CSV文件上传",
         )
         
     dataset_id = uuid4().hex
     save_path = DATA_DIR/f"{dataset_id}.csv"
     
     content = await file.read()
+    if not content:
+        raise HTTPException(
+            status_code=400,
+            detail="上传的文件为空",
+        )
     save_path.write_bytes(content)
     
     try:
@@ -92,6 +95,14 @@ async def save_uploaded_dataset(file: UploadFile) -> dict:
             detail= f"CSV 文件读取失败：{exc}"
         )
         
+    if df.empty:
+        # 删除空文件 missing_ok=True,开启 “文件不存在也不报错” 模式
+        save_path.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=400,
+            detail="上传的 CSV 文件为空",
+        )
+    
     preview = df.head(5).to_dict(orient="records")
     profile = profile_dataframe(df)
     
@@ -112,3 +123,5 @@ def get_dataset_profile(dataset_id: str) -> dict:
         "dataset_id": dataset_id,
         "profile": profile,
     }
+    
+    

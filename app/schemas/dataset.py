@@ -13,3 +13,6 @@ from pydantic import BaseModel
 class AskRequest(BaseModel):
     dataset_id: str
     question: str
+    
+class QueryRequest(BaseModel):
+    sql: str
